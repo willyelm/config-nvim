@@ -52,9 +52,6 @@ vim.opt.fillchars = {
   fold = " ",
 }
 
-vim.opt.autoread = true
--- External changes reload instantly: see plugin/autoreload.lua.
-
 -- Files over 1 MB (minified bundles, generated JSON) get filetype "bigfile":
 -- no treesitter, no LSP and no fold expression, which is where they freeze.
 local BIGFILE = 1024 * 1024
