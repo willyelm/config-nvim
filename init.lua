@@ -9,8 +9,6 @@ vim.g.loaded_netrwPlugin = 1
 local plugins = {
   { src = "https://github.com/willyelm/pulse.nvim" },
   { src = "https://github.com/willyelm/clasp" },
-  -- Releases ship a prebuilt fuzzy matcher; main would compile Rust on every update.
-  { src = "https://github.com/Saghen/blink.cmp", version = vim.version.range("1.*") },
   { src = "https://github.com/stevearc/conform.nvim" },
   { src = "https://github.com/lewis6991/gitsigns.nvim" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
@@ -20,7 +18,6 @@ local plugins = {
   { src = "https://github.com/folke/which-key.nvim" },
   { src = "https://github.com/Bekaboo/dropbar.nvim", name = "dropbar" },
   { src = "https://github.com/nvim-lualine/lualine.nvim" },
-  { src = "https://github.com/milanglacier/minuet-ai.nvim" },
   { src = "https://github.com/catgoose/nvim-colorizer.lua" },
 }
 

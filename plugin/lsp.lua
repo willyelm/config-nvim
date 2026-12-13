@@ -53,7 +53,6 @@ end
 -- Shared by every server. Neovim merges these over its own defaults, which
 -- already advertise foldingRange, willSave/didSave and watched files.
 vim.lsp.config("*", {
-  capabilities = require("blink.cmp").get_lsp_capabilities(),
   on_exit = on_crash,
 })
 

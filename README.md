@@ -32,8 +32,8 @@ nvim
 
 `vim.pack` installs the managed plugins on first launch and records them in
 `nvim-pack-lock.json`. Restart Neovim once after the first install pass. On the
-first start after that, `blink.cmp` compiles its Rust fuzzy matcher once and
-nvim-treesitter installs parsers in the background (`:TSUpdate` to refresh).
+first start after that, nvim-treesitter installs parsers in the background
+(`:TSUpdate` to refresh).
 
 ## LSP & formatters
 
@@ -63,28 +63,6 @@ are block-level and leaves them squashed on one line. Needs `libxml2`
 (`xmllint`) — ships with macOS, `apt install libxml2-utils` on
 Debian/Ubuntu.
 
-## AI Completion
-
-Off by default. Set `AI_COMPLETION_ENABLED = true` at the top of
-`plugin/cmp.lua` to turn it on. `minuet-ai.nvim` feeds an
-`openai_fim_compatible` source into `blink.cmp`. works with any
-OpenAI-`/v1/completions`-compatible server (Ollama, llama.cpp, vLLM, LM Studio,
-hosted). Requires a running server; nothing else in this config depends on it.
-
-To change server/model, edit `provider_options.openai_fim_compatible`. Only
-switch models that confirm `insert`/FIM support (`qwen3-coder:30b` doesn't;
-`qwen2.5-coder:7b` does) — test with:
-
-```bash
-curl -s http://localhost:11434/v1/completions -d '{
-  "model": "<model>", "prompt": "function add(a, b) {\n  return",
-  "suffix": "\n}", "max_tokens": 10
-}'
-```
-
-Multiple `provider_options` entries can coexist; switch at runtime with
-`:Minuet change_provider <name>`.
-
 ## Treesitter
 
 Parsers install automatically for the languages in `plugin/treesitter.lua`.
@@ -98,7 +76,7 @@ For anything else:
 
 | Area        | Plugins                                                                                                                                         |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Completion  | `blink.cmp`, `minuet-ai.nvim` (see [AI completion](#ai-completion))                                                                              |
+| Completion  | native `'autocomplete'` with LSP omnifunc, `vim.snippet`, cmdline `wildtrigger()`                                                                |
 | Treesitter  | `nvim-treesitter` (main), `-textobjects`, `-context`                                                                                             |
 | Folding     | native `vim.treesitter.foldexpr()`, upgraded to `vim.lsp.foldexpr()` per-buffer when the server supports folding ranges; folds persist per file |
 | Editing     | `clasp.nvim` (pairs, tag closing, surround); native LSP linked editing renames paired tags                                                      |

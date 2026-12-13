@@ -25,7 +25,6 @@ vim.opt.termguicolors = true
 vim.opt.cursorline = true
 vim.opt.guicursor = "n-v-ve:block,i-ci:ver10-Cursor"
 vim.opt.mouse = "a"
-vim.opt.completeopt = { "menu", "menuone", "noselect" }
 
 -- Folding (native treesitter foldexpr; see plugin/folding.lua)
 -- Fixed widths: "auto" columns appeared/grew as signs and folds loaded,

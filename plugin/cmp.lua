@@ -1,153 +1,73 @@
--- AI completion (needs a running FIM server, see README).
-local AI_COMPLETION_ENABLED = false
+-- Built-in completion: LSP omnifunc first, then buffer words.
+vim.o.autocomplete = true
+vim.o.complete = "o,.^5,w^5,b^5"
+vim.o.completeopt = "menuone,noselect,popup,fuzzy"
+vim.o.pumheight = 15
+vim.o.pumblend = 15
+vim.o.pumborder = "rounded"
 
--- minuet is only loaded (and only a completion source) when enabled.
-if AI_COMPLETION_ENABLED then
-  require("minuet").setup({
-    provider = "openai_fim_compatible",
-    n_completions = 1,
-    context_window = 512,
-    throttle = 1000,
-    debounce = 400,
-    -- Both default to 0 for this provider, which disables minuet's own
-    -- dedup filter -- lets the model re-echo code already before/after
-    -- the cursor as part of the completion.
-    after_cursor_filter_length = 15,
-    before_cursor_filter_length = 15,
-    provider_options = {
-      openai_fim_compatible = {
-        api_key = "TERM",
-        name = "Ollama",
-        end_point = "http://localhost:11434/v1/completions",
-        model = "qwen2.5-coder:7b",
-        optional = {
-          max_tokens = 56,
-          top_p = 0.9,
-        },
-      },
-    },
-  })
-end
-
-local sources = { "lsp", "snippets", "path", "buffer" }
-if AI_COMPLETION_ENABLED then
-  table.insert(sources, "minuet")
-end
-
-local blink = require("blink.cmp")
-
-blink.setup({
-  keymap = {
-    preset = "default",
-    ["<C-Space>"] = { "show", "hide" },
-    ["<CR>"] = { "accept", "fallback" },
-    ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
-    ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-  },
-  completion = {
-    list = {
-      selection = { preselect = false, auto_insert = true },
-    },
-    menu = {
-      winblend = 15,
-      draw = {
-        treesitter = { "lsp" },
-        padding = { 2, 2 },
-        columns = {
-          { "kind_icon" },
-          { "label",      "label_description", gap = 1 },
-          { "source_name" },
-        },
-      },
-    },
-    ghost_text = {
-      enabled = true,
-      show_without_selection = true,
-    },
-    documentation = {
-      auto_show = true,
-      auto_show_delay_ms = 200,
-      window = {
-        winblend = 15,
-      },
-    },
-  },
-  signature = {
-    enabled = true,
-  },
-  appearance = {
-    nerd_font_variant = "mono",
-  },
-  snippets = { preset = "default" },
-  fuzzy = {
-    -- A fully typed name ranks first, ahead of looser fuzzy matches.
-    sorts = { "exact", "score", "sort_text" },
-  },
-  sources = {
-    default = sources,
-    providers = {
-      lsp = {
-        max_items = 20,
-        -- cssls and css_variables both offer the current file's custom
-        -- properties; keep one entry per `--name` (css_variables', which
-        -- knows the whole repo).
-        transform_items = function(_, items)
-          local workspace = {}
-          for _, item in ipairs(items) do
-            if item.client_name == "css_variables" then
-              workspace[item.label] = true
-            end
-          end
-          return vim.tbl_filter(function(item)
-            return item.client_name ~= "cssls" or not workspace[item.label]
-          end, items)
-        end,
-      },
-      buffer = {
-        min_keyword_length = 4,
-        max_items = 5,
-      },
-      minuet = {
-        name = "FIM",
-        module = "minuet.blink",
-        async = true,
-        timeout_ms = 3000,
-        score_offset = 100,
-        -- openai_fim_compatible doesn't trim trailing whitespace itself.
-        -- openai_fim_compatible skips the leading/trailing whitespace
-        -- trim minuet's other backends apply, so stray blank lines and
-        -- indentation duplication land in accepted completions verbatim.
-        transform_items = function(_, items)
-          local trim = require("minuet.utils").trim_completion_item
-          local out = {}
-          for _, item in ipairs(items) do
-            if item.insertText then
-              local trimmed = trim(item.insertText)
-              if trimmed then
-                item.insertText = trimmed
-                table.insert(out, item)
-              end
-            else
-              table.insert(out, item)
-            end
-          end
-          return out
-        end,
-      },
-    },
-  },
-  cmdline = {
-    enabled = true,
-    keymap = { preset = "cmdline" },
-    completion = {
-      -- Only for `:` commands; `/` and `?` searches keep a quiet cmdline.
-      menu = {
-        auto_show = function()
-          return vim.fn.getcmdtype() == ":"
-        end,
-      },
-      list = { selection = { preselect = false } },
-    },
-  },
-  term = { enabled = false },
+-- <CR> accepts via plugin/editing.lua (wraps clasp).
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("willyelm_completion", { clear = true }),
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client:supports_method("textDocument/completion") then
+      vim.lsp.completion.enable(true, client.id, args.buf)
+    end
+  end,
 })
+
+-- Signature help pops up on "(" and ",".
+vim.api.nvim_create_autocmd("InsertCharPre", {
+  group = vim.api.nvim_create_augroup("willyelm_signature", { clear = true }),
+  callback = function()
+    if vim.v.char ~= "(" and vim.v.char ~= "," then
+      return
+    end
+    if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/signatureHelp" }) > 0 then
+      vim.schedule(function()
+        vim.lsp.buf.signature_help({ focusable = false, silent = true })
+      end)
+    end
+  end,
+})
+
+local function map(lhs, rhs)
+  vim.keymap.set({ "i", "s" }, lhs, rhs, { expr = true, silent = true })
+end
+
+map("<Tab>", function()
+  if vim.fn.pumvisible() == 1 then
+    return "<C-n>"
+  elseif vim.snippet.active({ direction = 1 }) then
+    return "<Cmd>lua vim.snippet.jump(1)<CR>"
+  end
+  return "<Tab>"
+end)
+map("<S-Tab>", function()
+  if vim.fn.pumvisible() == 1 then
+    return "<C-p>"
+  elseif vim.snippet.active({ direction = -1 }) then
+    return "<Cmd>lua vim.snippet.jump(-1)<CR>"
+  end
+  return "<S-Tab>"
+end)
+vim.keymap.set("i", "<C-Space>", "<C-x><C-o>", { desc = "LSP completion" })
+
+-- ":" commands complete as you type; "/" and "?" searches stay quiet.
+vim.o.wildmode = "noselect:lastused,full"
+vim.o.wildoptions = "pum"
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+  group = vim.api.nvim_create_augroup("willyelm_cmdline_completion", { clear = true }),
+  pattern = ":",
+  callback = function()
+    vim.fn.wildtrigger()
+  end,
+})
+-- <Up>/<Down> keep history.
+vim.keymap.set("c", "<Up>", function()
+  return vim.fn.wildmenumode() == 1 and "<C-e><Up>" or "<Up>"
+end, { expr = true })
+vim.keymap.set("c", "<Down>", function()
+  return vim.fn.wildmenumode() == 1 and "<C-e><Down>" or "<Down>"
+end, { expr = true })
