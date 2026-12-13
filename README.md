@@ -118,7 +118,7 @@ Leader is `<Space>`.
 
 | Key                                               | Action                                                        |
 | ------------------------------------------------- | ------------------------------------------------------------- |
-| `af`/`if` `ac`/`ic` `aa`/`ia` `ai`/`ii` `al`/`il` | function / class / parameter / conditional / loop textobjects |
+| `af`/`if` `ac`/`ic` `aa`/`ia` `ai`/`ii` `ao`/`io` | function / class / parameter / conditional / loop textobjects (`al`/`il` stay built-in: buffer / line) |
 | `]f` / `[f`, `]a` / `[a`                          | Jump to next / prev function, parameter                       |
 | `<leader>rp` / `<leader>rP`                       | Swap parameter with next / prev                               |
 | `gsa` / `gsd` / `gsr`                             | Add / delete / replace surround (`t` = tag, e.g. `gsaiwt`)    |

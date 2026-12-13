@@ -10,8 +10,8 @@ local select_objects = {
   ["ia"] = "@parameter.inner",
   ["ai"] = "@conditional.outer",
   ["ii"] = "@conditional.inner",
-  ["al"] = "@loop.outer",
-  ["il"] = "@loop.inner",
+  ["ao"] = "@loop.outer",
+  ["io"] = "@loop.inner",
 }
 
 -- Jump to the next/prev start of these objects with ]x / [x.
