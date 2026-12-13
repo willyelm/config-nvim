@@ -3,7 +3,7 @@ require("pulse").setup({
   height = 0.8,
   width = 0.8,
   ui_select = true,
-  -- cmdline = true,
+  cmdline = true,
   -- workspace_label = true,
   navigators = {
     files = {

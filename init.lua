@@ -3,6 +3,10 @@ vim.loader.enable()
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
+
+-- ui2 (experimental): no bottom line; cmdline and messages float when needed.
+require("vim._core.ui2").enable({})
+vim.o.cmdheight = 0
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
