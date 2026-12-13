@@ -1,7 +1,5 @@
--- Native vim.ui.input/select render as plain bottom-line prompts; give them
--- a rounded box docked at the bottom of the screen instead. Interaction
--- stays native: prompt-buffer's own <CR>-submits/<Esc>-cancels, no new
--- keymaps.
+-- vim.ui.input in a rounded box at the bottom; keys stay native.
+-- vim.ui.select goes to Pulse (ui_select in plugin/search.lua).
 local function bottom_dock(width, height)
   return {
     relative = "editor",
@@ -42,37 +40,6 @@ local function setup_prompts()
 
     vim.api.nvim_open_win(buf, true, bottom_dock(math.min(80, vim.o.columns - 4), 1))
     vim.cmd("startinsert!")
-  end
-
-  vim.ui.select = function(items, opts, on_choice)
-    opts = opts or {}
-    local format_item = opts.format_item or tostring
-
-    local lines, width = {}, 20
-    for i, item in ipairs(items) do
-      lines[i] = string.format("%d. %s", i, format_item(item))
-      width = math.max(width, #lines[i] + 2)
-    end
-    width = math.min(width, vim.o.columns - 4)
-
-    local buf = vim.api.nvim_create_buf(false, true)
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-    vim.bo[buf].modifiable = false
-
-    local win_config = bottom_dock(width, math.min(#lines, 15))
-    win_config.title = opts.prompt or "Select"
-    win_config.title_pos = "center"
-    local win = vim.api.nvim_open_win(buf, true, win_config)
-
-    vim.keymap.set("n", "<CR>", function()
-      local idx = vim.api.nvim_win_get_cursor(win)[1]
-      vim.api.nvim_win_close(win, true)
-      on_choice(items[idx], idx)
-    end, { buffer = buf })
-    vim.keymap.set("n", "<Esc>", function()
-      vim.api.nvim_win_close(win, true)
-      on_choice(nil, nil)
-    end, { buffer = buf })
   end
 end
 
