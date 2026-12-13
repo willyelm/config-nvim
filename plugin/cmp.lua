@@ -6,7 +6,7 @@ vim.o.pumheight = 15
 vim.o.pumblend = 15
 vim.o.pumborder = "rounded"
 
--- <CR> accepts via plugin/editing.lua (wraps clasp).
+-- <CR> on a selected item accepts it (clasp, pairs.complete).
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("willyelm_completion", { clear = true }),
   callback = function(args)
