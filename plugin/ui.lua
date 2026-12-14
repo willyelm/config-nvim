@@ -72,7 +72,7 @@ require("lualine").setup({
     component_separators = { left = "/", right = "/" },
   },
   sections = {
-    lualine_a = { "mode", "branch" },
+    lualine_a = { "mode", { "branch", color = { gui = "bold" } } },
     lualine_b = { "diff", "diagnostics" },
     lualine_x = {
       -- No cmdline row with cmdheight=0, so show macro recording here.
