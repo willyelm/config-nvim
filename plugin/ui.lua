@@ -61,6 +61,9 @@ require("dropbar").setup({
   },
 })
 
+-- lualine shows the mode.
+vim.o.showmode = false
+
 require("lualine").setup({
   options = {
     globalstatus = true,
@@ -69,9 +72,18 @@ require("lualine").setup({
     component_separators = { left = "/", right = "/" },
   },
   sections = {
-    lualine_a = { "branch" },
+    lualine_a = { "mode", "branch" },
     lualine_b = { "diff", "diagnostics" },
     lualine_x = {
+      -- No cmdline row with cmdheight=0, so show macro recording here.
+      {
+        function()
+          return "recording @" .. vim.fn.reg_recording()
+        end,
+        cond = function()
+          return vim.fn.reg_recording() ~= ""
+        end,
+      },
       {
         "filesize",
         cond = function()
