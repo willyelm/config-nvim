@@ -8,6 +8,7 @@ require("conform").setup({
     json = { "biome" },
     jsonc = { "biome" },
     go = { "goimports" },
+    rust = { "rustfmt" },
     c = { "clang-format" },
     cpp = { "clang-format" },
     python = { "ruff_format", "ruff_organize_imports" },
