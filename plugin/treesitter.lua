@@ -8,6 +8,7 @@ local ensure_installed = {
   "html",
   "yaml",
   "go",
+  "rust",
   "lua",
   "c",
   "cpp",
