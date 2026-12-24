@@ -4,6 +4,12 @@ Personal setup built on Neovim's built-in `vim.pack` package manager. Optimized
 for TypeScript/JSX, Go, Lua, C/C++, and Python, with the native LSP client,
 treesitter, folding, completion, formatting and git integration.
 
+## Rust
+
+Install `rust-analyzer` and ensure `cargo`, `rustfmt`, and `cargo-clippy`
+are on your `PATH`. On Homebrew, use `brew install rust rust-analyzer`.
+Rust files are formatted with `rustfmt`, and rust-analyzer runs Clippy on save.
+
 ## Requirements
 
 - Neovim >= 0.12
