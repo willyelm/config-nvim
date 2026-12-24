@@ -87,6 +87,7 @@ vim.lsp.enable({
   "jsonls",
   "yamlls",
   "gopls",
+  "rust_analyzer",
   "marksman",
   "clangd",
   "pyright",
