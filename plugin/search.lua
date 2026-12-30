@@ -6,6 +6,7 @@ require("pulse").setup({
   cmdline = true,
   -- workspace_label = true,
   navigators = {
+    git = { diff_mode = "inline" }, -- or "side"
     files = {
       compact_dirs = true,
       open_on_directory = true,
@@ -43,7 +44,17 @@ vim.keymap.set("n", "<leader>a", "<cmd>Pulse code_action<cr>", { desc = "Code Ac
 vim.keymap.set("n", "<leader>b", "<cmd>Pulse buffers<cr>", { desc = "Open Buffers" })
 vim.keymap.set("n", "<leader>l", "<cmd>Pulse live_grep<cr>", { desc = "Live Grep" })
 vim.keymap.set("n", "<leader>f", "<cmd>Pulse fuzzy_search<cr>", { desc = "Fuzzy Search" })
-vim.keymap.set("n", "<leader>gd", "<cmd>Pulse git_review<cr>", { desc = "Review Diff" })
+vim.keymap.set("n", "<leader>gd", "<cmd>Pulse git_review<cr>", { desc = "Diff File" })
 vim.keymap.set("n", "<leader>gs", "<cmd>Pulse git_status<cr>", { desc = "Status" })
 vim.keymap.set("n", "<leader>gp", "<cmd>Pulse git_project_history<cr>", { desc = "Project History" })
 vim.keymap.set("n", "<leader>gh", "<cmd>Pulse git_file_history<cr>", { desc = "File History" })
+-- These act on the change under the cursor in Review Diff.
+local function review(action)
+  return function()
+    require("pulse.navigators.git.diff")[action]()
+  end
+end
+vim.keymap.set("n", "<leader>ga", review("stage_hunk"), { desc = "Stage Hunk" })
+vim.keymap.set("n", "<leader>gr", review("restore_hunk"), { desc = "Restore Hunk" })
+vim.keymap.set("n", "<leader>gR", review("restore_line"), { desc = "Restore Line" })
+vim.keymap.set("n", "<leader>gA", review("stage_file"), { desc = "Stage File" })
